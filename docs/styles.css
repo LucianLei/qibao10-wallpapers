@@ -82,6 +82,13 @@ body:has(dialog[open]) { overflow: hidden; }
 .device-name { display: block; font-weight: 680; }
 .device-info { display: block; font-size: .8125rem; color: var(--muted); margin-top: 4px; }
 .action { color: #442673; background: #eee4f5; border-radius: 40px; padding: 6px 13px; font-size: .875rem; white-space: nowrap; }
+@media (min-width: 641px) {
+  .hero-art::after {
+    background:
+      linear-gradient(to right, var(--paper), transparent 8%, transparent 92%, var(--paper)),
+      linear-gradient(to bottom, var(--paper), transparent 4%, transparent 88%, var(--paper));
+  }
+}
 @media (max-width: 900px) {
   .shell { width: calc(100% - 64px); }
   .theme { padding-inline: 16px; min-height: 325px; }
