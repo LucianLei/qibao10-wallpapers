@@ -1,29 +1,36 @@
 const logo = document.querySelector('#logo');
+const heroMark = document.querySelector('.hero-mark');
 const motion = document.querySelector('.motion');
+const mobile = matchMedia('(max-width: 640px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+function isPlaying() {
+  return mobile.matches ? heroMark.dataset.animated === 'true' : !logo.paused;
+}
+
 function updateMotionButton() {
-  motion.textContent = logo.paused ? '播放动画' : '暂停动画';
+  motion.textContent = isPlaying() ? '暂停动画' : '播放动画';
+}
+
+function setMotion(playing) {
+  heroMark.dataset.animated = String(mobile.matches && playing);
+  if (mobile.matches || !playing) {
+    logo.pause();
+  } else {
+    logo.play().catch(updateMotionButton);
+  }
+  updateMotionButton();
 }
 
 function respectMotionPreference() {
-  if (reducedMotion.matches) {
-    logo.pause();
-  } else {
-    logo.play().catch(updateMotionButton);
-  }
+  setMotion(!reducedMotion.matches);
 }
 
 motion.hidden = false;
-motion.addEventListener('click', () => {
-  if (logo.paused) {
-    logo.play().catch(updateMotionButton);
-  } else {
-    logo.pause();
-  }
-});
+motion.addEventListener('click', () => setMotion(!isPlaying()));
 logo.addEventListener('play', updateMotionButton);
 logo.addEventListener('pause', updateMotionButton);
+mobile.addEventListener('change', respectMotionPreference);
 reducedMotion.addEventListener('change', respectMotionPreference);
 respectMotionPreference();
 
