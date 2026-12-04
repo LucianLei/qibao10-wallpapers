@@ -1,87 +1,31 @@
 const logo = document.querySelector('#logo');
-const heroMark = document.querySelector('.hero-mark');
-const outline = document.querySelector('.mobile-outline');
 const motion = document.querySelector('.motion');
-const mobile = matchMedia('(max-width: 640px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-const outlineFrames = 58;
-const framesPerRow = 10;
-const frameDuration = 1000 / 12;
-const outlineDuration = outlineFrames * frameDuration + 1650;
-const outlineSource = 'assets/logo-outline-sheet.webp';
-let outlineImage;
-let outlineAnimation;
-
-function playOutline() {
-  if (outlineAnimation) {
-    heroMark.dataset.outlineReady = 'true';
-    outlineAnimation.play();
-    return;
-  }
-
-  if (outlineImage) return;
-
-  outlineImage = new Image();
-  outlineImage.addEventListener('load', () => {
-    const rows = Math.ceil(outlineFrames / framesPerRow);
-    const frames = Array.from({ length: outlineFrames }, (_, frame) => ({
-      backgroundPosition: `${(frame % framesPerRow) * 100 / (framesPerRow - 1)}% ${Math.floor(frame / framesPerRow) * 100 / (rows - 1)}%`,
-      offset: frame * frameDuration / outlineDuration,
-      easing: 'steps(1, end)',
-    }));
-    frames.push({ backgroundPosition: frames.at(-1).backgroundPosition, offset: 1 });
-    outline.style.backgroundImage = `url("${outlineSource}")`;
-    outlineAnimation = outline.animate(frames, { duration: outlineDuration, iterations: Infinity });
-    if (mobile.matches && isPlaying()) {
-      heroMark.dataset.outlineReady = 'true';
-    } else {
-      outlineAnimation.pause();
-    }
-  });
-  outlineImage.addEventListener('error', () => {
-    outlineImage = null;
-    heroMark.dataset.animated = 'false';
-    updateMotionButton();
-  });
-  outlineImage.src = outlineSource;
-}
-
-function isPlaying() {
-  return mobile.matches ? heroMark.dataset.animated === 'true' : !logo.paused;
-}
-
 function updateMotionButton() {
-  motion.textContent = isPlaying() ? '暂停动画' : '播放动画';
+  motion.dataset.playing = String(!logo.paused);
+  motion.textContent = logo.paused ? '播放动画' : '暂停动画';
 }
 
-function setMotion(playing) {
-  heroMark.dataset.animated = String(mobile.matches && playing);
-  if (mobile.matches) {
+function respectMotionPreference() {
+  if (reducedMotion.matches) {
     logo.pause();
-    if (playing) playOutline();
-    else outlineAnimation?.pause();
   } else {
-    outlineAnimation?.pause();
-    if (playing) logo.play().catch(updateMotionButton);
-    else logo.pause();
+    logo.play().catch(updateMotionButton);
   }
   updateMotionButton();
 }
 
-function respectMotionPreference() {
-  setMotion(!reducedMotion.matches);
-  if (reducedMotion.matches) {
-    heroMark.dataset.outlineReady = 'false';
-    if (outlineAnimation) outlineAnimation.currentTime = 0;
-  }
-}
-
 motion.hidden = false;
-motion.addEventListener('click', () => setMotion(!isPlaying()));
+motion.addEventListener('click', () => {
+  if (logo.paused) {
+    logo.play().catch(updateMotionButton);
+  } else {
+    logo.pause();
+  }
+});
 logo.addEventListener('play', updateMotionButton);
 logo.addEventListener('pause', updateMotionButton);
-mobile.addEventListener('change', respectMotionPreference);
 reducedMotion.addEventListener('change', respectMotionPreference);
 respectMotionPreference();
 

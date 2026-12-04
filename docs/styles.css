@@ -40,7 +40,6 @@ h1 .title-period { color: var(--accent); }
 .hero-link:hover { background: #4c2a66; }
 .hero-mark { position: relative; align-self: center; justify-self: center; width: min(100%, 415px); }
 .hero-art { mix-blend-mode: multiply; }
-.mobile-mark, .mobile-outline { display: none; }
 .hero-art video { display: block; width: 100%; height: auto; filter: brightness(1.11); }
 .motion { position: absolute; right: 4%; bottom: 6%; border: 1px solid #23142d26; border-radius: 99px; padding: 7px 12px; min-height: 38px; background: transparent; color: var(--muted); cursor: pointer; font-size: .875rem; }
 .motion:hover { background: #fff6; }
@@ -83,6 +82,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .plus { right: 13px; width: 33px; height: 33px; }
 }
 @media (max-width: 640px) {
+  :root { --paper: #fef6eb; }
+
   .shell { width: calc(100% - 36px); }
   .masthead .shell { min-height: 56px; }
   .hero {
@@ -94,10 +95,7 @@ body:has(dialog[open]) { overflow: hidden; }
     min-height: 0;
     padding: 32px 18px 38px;
     text-align: center;
-    background:
-      radial-gradient(ellipse 55% 180px at 49% 118px, #cfebf481, transparent),
-      radial-gradient(ellipse 53% 165px at 53% 187px, #e8d7f482, transparent),
-      var(--paper);
+    background: var(--paper);
   }
   .hero-mark {
     order: -1;
@@ -105,21 +103,20 @@ body:has(dialog[open]) { overflow: hidden; }
     justify-items: center;
     width: min(100%, 340px);
   }
-  .hero-art { display: none; }
-  .mobile-mark {
-    display: block;
-    width: clamp(148px, 49vw, 218px);
-    height: auto;
-    grid-area: 1 / 1;
+  .hero-art {
+    position: relative;
+    width: clamp(205px, 62vw, 260px);
+    mix-blend-mode: normal;
   }
-  .hero-mark[data-outline-ready="true"] .mobile-mark { opacity: 0; }
-  .hero-mark[data-outline-ready="true"] .mobile-outline {
-    display: block;
-    width: clamp(148px, 49vw, 218px);
-    aspect-ratio: 1;
-    grid-area: 1 / 1;
-    background-repeat: no-repeat;
-    background-size: 1000% 600%;
+  .hero-art video { filter: none; }
+  .hero-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, var(--paper), transparent 5px, transparent calc(100% - 5px), var(--paper)),
+      linear-gradient(to bottom, var(--paper), transparent 5px, transparent calc(100% - 5px), var(--paper));
   }
   .hero-copy { width: 100%; }
   .hero-copy h1 {
@@ -150,7 +147,7 @@ body:has(dialog[open]) { overflow: hidden; }
     background: currentColor;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
   }
-  .hero-mark[data-animated="true"] .motion::before {
+  .motion[data-playing="true"]::before {
     clip-path: polygon(0 0, 31% 0, 31% 100%, 69% 100%, 69% 0, 100% 0, 100% 100%, 0 100%);
   }
   .collection { padding-block: 29px 37px; }
